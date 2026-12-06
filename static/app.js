@@ -1458,7 +1458,7 @@ function uploadSingleFile(file) {
         renderUploadQueue();
       }
     } else {
-      let msg = `HTTP ${xhr.status}`;
+      let msg = xhr.status === 413 ? "File exceeds server upload size limit (4.5 MB on Vercel Serverless / 25 MB local)." : `HTTP ${xhr.status}`;
       try {
         msg = JSON.parse(xhr.responseText).detail || msg;
       } catch {}
@@ -1481,6 +1481,13 @@ function uploadSingleFile(file) {
 }
 
 async function pollProcessingStatus(item) {
+  if (item.status === "indexed" || item.status === "failed") {
+    await refreshLibrary();
+    if (item.status === "indexed") {
+      showToast(`Indexed '${item.filename}' cleanly`);
+    }
+    return;
+  }
   for (let i = 0; i < 40; i++) {
     await new Promise((r) => setTimeout(r, 400));
     try {

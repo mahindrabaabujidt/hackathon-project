@@ -5,8 +5,10 @@ from __future__ import annotations
 from collections import defaultdict
 import hashlib
 import hmac
+import os
 import re
 import secrets
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -41,9 +43,28 @@ from .store import MemoryStore
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 STATIC_DIR = BASE_DIR / "static"
-DB_PATH = BASE_DIR / "echo_memory.db"
-STORAGE_DIR = BASE_DIR / "private_storage"
-SECRET_PATH = BASE_DIR / ".session_secret"
+
+
+def _detect_serverless() -> bool:
+    return bool(
+        os.getenv("VERCEL")
+        or os.getenv("VERCEL_ENV")
+        or os.getenv("AWS_LAMBDA_FUNCTION_NAME")
+        or not os.access(BASE_DIR, os.W_OK)
+    )
+
+
+IS_SERVERLESS = _detect_serverless()
+RUNTIME_DATA_DIR = Path(
+    os.getenv("TRACE_DATA_DIR")
+    or (str(Path(tempfile.gettempdir()) / "trace_runtime") if IS_SERVERLESS else str(BASE_DIR))
+)
+if IS_SERVERLESS:
+    RUNTIME_DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+DB_PATH = RUNTIME_DATA_DIR / "echo_memory.db"
+STORAGE_DIR = RUNTIME_DATA_DIR / "private_storage"
+SECRET_PATH = RUNTIME_DATA_DIR / ".session_secret"
 
 AUTH_USERS: list[dict[str, str]] = [
     {"user_id": "jose_kenin", "name": "Jose Kenin", "role": "engineering_lead", "team": "Platform"},
@@ -54,6 +75,9 @@ AUTH_USERS: list[dict[str, str]] = [
 
 
 def _get_session_secret() -> bytes:
+    env_secret = os.getenv("TRACE_SESSION_SECRET", "").strip()
+    if env_secret:
+        return env_secret.encode("utf-8")
     if SECRET_PATH.exists():
         raw = SECRET_PATH.read_text(encoding="utf-8").strip()
         if raw:
@@ -148,6 +172,10 @@ def create_app(db_path: str | Path = DB_PATH, storage_dir: str | Path | None = N
     def health() -> dict[str, Any]:
         return {
             "status": "ok",
+            "brand": "TRACE",
+            "runtime": "vercel-serverless" if IS_SERVERLESS else "local",
+            "ephemeral_storage": IS_SERVERLESS,
+            "max_upload_mb": 4 if IS_SERVERLESS else MAX_UPLOAD_BYTES // (1024 * 1024),
             "documents": store.document_count(),
             "llm": llm.status(),
         }
@@ -551,7 +579,7 @@ def create_app(db_path: str | Path = DB_PATH, storage_dir: str | Path | None = N
                     description=description,
                     tags=tag_list,
                 )
-                if async_process:
+                if async_process and not IS_SERVERLESS:
                     background_tasks.add_task(doc_processor.process_document, doc_rec["id"], job_id)
                 else:
                     doc_rec = doc_processor.process_document(doc_rec["id"], job_id)

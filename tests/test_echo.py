@@ -482,3 +482,11 @@ def test_trace_rebrand_assets_and_routes(tmp_path: Path) -> None:
     assert exp.status_code == 200
     assert "trace-new_hire-report.md" in exp.headers.get("content-disposition", "")
     assert "TRACE — Organizational Memory Report" in exp.text
+
+    import main
+
+    assert main.app is not None
+    health = client.get("/api/health").json()
+    assert health["brand"] == "TRACE"
+    assert health["runtime"] in ("local", "vercel-serverless")
+    assert health["max_upload_mb"] >= 4
