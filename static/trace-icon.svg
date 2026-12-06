@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="TRACE Logo Icon">
+  <!-- Deep Violet Shield Frame + Metallic Gold Trim -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="#240B4D"/>
+  <rect x="8" y="8" width="112" height="112" rx="24" fill="#321169" stroke="#E5B942" stroke-width="3"/>
+  <circle cx="92" cy="36" r="24" fill="#5B21B6" opacity="0.45"/>
+
+  <!-- Folded Ribbon 'T' Monogram -->
+  <!-- Under-fold shadow facet -->
+  <path d="M 23 39 L 34 42 L 34 49 L 22 44 Z" fill="#A78BFA"/>
+  <!-- Top horizontal ribbon facet -->
+  <path d="M 23 39 L 36 24 L 78 24 L 68 42 L 27 42 Z" fill="#FFFFFF"/>
+  <!-- Metallic gold upper ribbon bevel -->
+  <path d="M 36 24 L 78 24 L 75 29 L 32 29 Z" fill="#F3CF62"/>
+  <!-- Vertical stem with soft lavender fold facet -->
+  <path d="M 32 42 L 47 42 L 47 98 C 47 101 44.5 103 41.5 103 L 36.5 103 C 33.5 103 32 101 32 98 Z" fill="#F5F3FF"/>
+  <path d="M 32 42 L 39 42 L 39 103 L 36.5 103 C 33.5 103 32 101 32 98 Z" fill="#DDD6FE"/>
+  <path d="M 47 85 L 47 103 L 38 103 Z" fill="#D4AF37"/>
+
+  <!-- Radiant AI Neural Spark (Metallic Gold) -->
+  <path d="M 73 22 C 83 18 93 25 93 36 C 93 45 86 52 78 51 C 74 47 73 41 76 35 C 78 30 76 25 73 22 Z" fill="#E5B942"/>
+  <path d="M 80 28 C 84 30 86 35 83 39" fill="none" stroke="#240B4D" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M 79 43 C 82 45 85 45 87 43" fill="none" stroke="#240B4D" stroke-width="2.6" stroke-linecap="round"/>
+  <line x1="97" y1="24" x2="105" y2="19" stroke="#F6DA7B" stroke-width="3.4" stroke-linecap="round"/>
+  <line x1="100" y1="35" x2="109" y2="35" stroke="#F6DA7B" stroke-width="3.4" stroke-linecap="round"/>
+  <line x1="97" y1="46" x2="105" y2="51" stroke="#F6DA7B" stroke-width="3.4" stroke-linecap="round"/>
+
+  <!-- Organized Document Trace Card -->
+  <path d="M 55 52 L 82 52 L 94 64 L 94 97 C 94 101 91 104 87 104 L 55 104 C 51 104 49 101 49 97 L 49 58 C 49 54.5 51.5 52 55 52 Z" fill="#FAF8FF" stroke="#E5B942" stroke-width="2.6"/>
+  <path d="M 82 52 L 82 64 L 94 64 Z" fill="#E5B942"/>
+
+  <!-- Checklist & Trace Rows -->
+  <path d="M 55 67 L 58.5 70.5 L 64 64" fill="none" stroke="#4C1D95" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="68" y1="68" x2="86" y2="68" stroke="#5B21B6" stroke-width="3.2" stroke-linecap="round"/>
+
+  <path d="M 55 79 L 58.5 82.5 L 64 76" fill="none" stroke="#4C1D95" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="68" y1="80" x2="86" y2="80" stroke="#7C3AED" stroke-width="3.2" stroke-linecap="round"/>
+
+  <path d="M 55 91 L 58.5 94.5 L 64 88" fill="none" stroke="#B4831E" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <line x1="68" y1="92" x2="83" y2="92" stroke="#D4AF37" stroke-width="3.2" stroke-linecap="round"/>
+</svg>

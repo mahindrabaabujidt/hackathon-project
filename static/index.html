@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TRACE — AI Organizational Memory System</title>
+  <link rel="icon" type="image/svg+xml" href="/static/trace-icon.svg?v=20261206g" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/static/trace-icon-32.png" />
+  <link rel="shortcut icon" href="/static/favicon.ico" />
+  <link rel="manifest" href="/static/manifest.json" />
+  <meta name="theme-color" content="#2E1065" />
+  <link rel="stylesheet" href="/static/styles.css?v=20261206g" />
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Branded Deep Violet Sidebar -->
+    <aside class="app-sidebar" id="appSidebar">
+      <div class="sidebar-brand-row">
+        <a href="/" class="sidebar-logo-link" title="TRACE — Organizational Memory System">
+          <img src="/static/trace-wordmark.svg?v=20261206g" class="sidebar-wordmark" alt="TRACE AI" />
+          <img src="/static/trace-icon.svg?v=20261206g" class="sidebar-icon-only" alt="TRACE" />
+        </a>
+        <button type="button" id="sidebarCollapseBtn" class="sidebar-collapse-btn" title="Toggle sidebar icon view">⇄</button>
+      </div>
+
+      <div class="sidebar-section-label">TRACE AI &amp; Knowledge</div>
+      <nav class="tabs sidebar-nav" id="mainTabs">
+        <button class="tab active" data-tab="ask">
+          <span class="tab-label-wrap"><span class="tab-ico">✦</span><span class="tab-text">Ask TRACE AI</span></span>
+        </button>
+        <button class="tab" data-tab="library">
+          <span class="tab-label-wrap"><span class="tab-ico">📚</span><span class="tab-text">TRACE Knowledge Library</span></span>
+          <span class="tab-badge" id="libTabBadge">0</span>
+        </button>
+        <button class="tab" data-tab="productivity">
+          <span class="tab-label-wrap"><span class="tab-ico">⚡</span><span class="tab-text">Productivity Hub</span></span>
+          <span class="tab-badge" id="actionsTabBadge">0</span>
+        </button>
+        <button class="tab" data-tab="graph">
+          <span class="tab-label-wrap"><span class="tab-ico">🕸️</span><span class="tab-text">Knowledge Graph</span></span>
+        </button>
+        <button class="tab" data-tab="decisions">
+          <span class="tab-label-wrap"><span class="tab-ico">⚖️</span><span class="tab-text">Decision Intelligence</span></span>
+        </button>
+        <button class="tab" data-tab="evolution">
+          <span class="tab-label-wrap"><span class="tab-ico">⏳</span><span class="tab-text">Memory Evolution</span></span>
+        </button>
+        <button class="tab" data-tab="conflicts">
+          <span class="tab-label-wrap"><span class="tab-ico">⚠️</span><span class="tab-text">Conflict Detector</span></span>
+          <span class="tab-badge" id="conflictTabBadge">0</span>
+        </button>
+        <button class="tab" data-tab="discoveries">
+          <span class="tab-label-wrap"><span class="tab-ico">🔎</span><span class="tab-text">Forgotten Discovery</span></span>
+        </button>
+        <button class="tab" data-tab="analytics">
+          <span class="tab-label-wrap"><span class="tab-ico">📊</span><span class="tab-text">Analytics &amp; Eval</span></span>
+        </button>
+        <button class="tab" data-tab="documents">
+          <span class="tab-label-wrap"><span class="tab-ico">🛡️</span><span class="tab-text">Records &amp; Audit</span></span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer-card">
+        <div class="sidebar-user-row">
+          <div class="sidebar-avatar" id="sidebarUserAvatar">JK</div>
+          <div class="sidebar-user-meta">
+            <div class="sidebar-user-name" id="sidebarUserName">Jose Kenin</div>
+            <div class="sidebar-user-role" id="sidebarUserRole">Platform • Signed In</div>
+          </div>
+        </div>
+        <button type="button" id="openLoginBtn" class="gold-btn" style="padding:6px 10px;font-size:12px;width:100%;">
+          <span class="sidebar-login-btn-text">Switch Account / Login</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Shell -->
+    <div class="app-shell">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="brand">
+          <img src="/static/trace-wordmark-light.svg?v=20261206g" class="header-wordmark-img" alt="TRACE AI Full Logo" />
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="team-pill">ASTRO NEX • TRIVORA 2026</span>
+            </div>
+            <div class="brand-subtitle">AI Organizational Memory &amp; Knowledge Library • AVS EC, Salem (CSE)</div>
+          </div>
+        </div>
+
+        <div class="topbar-controls">
+          <div class="control-group">
+            <label for="userSelect" class="control-label">Signed-In User</label>
+            <select id="userSelect" class="select-input"></select>
+          </div>
+
+          <div class="control-group">
+            <label for="roleSelect" class="control-label">Active Role (RBAC)</label>
+            <select id="roleSelect" class="select-input"></select>
+          </div>
+
+          <button id="llmStatusBtn" class="pill-btn" title="Configure Adaption Labs / AI Engine">
+            <span class="dot" id="llmStatusDot"></span>
+            <span id="llmStatusText">Offline Intelligence</span>
+          </button>
+
+          <button id="openIngestBtn" class="primary-btn">+ Ingest Knowledge</button>
+          <button id="exportReportBtn" class="ghost-btn" title="Download RBAC-filtered TRACE Markdown Report">Export .md</button>
+          <button id="resetDemoBtn" class="ghost-btn" title="Reset to pre-seeded 12-document dataset">Reset Demo</button>
+          <button id="headerLoginBtn" class="ghost-btn" title="Open TRACE Sign-In View">Login</button>
+        </div>
+      </header>
+
+      <!-- Role Privacy & Personalization Banner -->
+      <div class="role-banner" id="roleBanner">
+        <div id="roleBannerText">Loading role profile...</div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span id="memoryHealthBadge" class="badge active" title="Weighted score across conflict hygiene, decision peer review, and action execution">Memory Health: --%</span>
+          <div id="redactedBadge" class="redacted-badge hidden"></div>
+        </div>
+      </div>
+
+      <!-- KPI Strip (Dashboard) -->
+      <section class="kpi-strip" id="kpiStrip">
+        <div class="kpi-card">
+          <div class="kpi-label">Authorized Records</div>
+          <div class="kpi-value" id="kpiDocs">-</div>
+          <div class="kpi-sub" id="kpiDocsSub"></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Knowledge Graph</div>
+          <div class="kpi-value" id="kpiGraph">-</div>
+          <div class="kpi-sub" id="kpiGraphSub"></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Decisions Tracked</div>
+          <div class="kpi-value" id="kpiDecisions">-</div>
+          <div class="kpi-sub">With rationale &amp; alternatives</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Memory Evolution</div>
+          <div class="kpi-value" id="kpiEvolution">-</div>
+          <div class="kpi-sub">Active / Superseded claims</div>
+        </div>
+        <div class="kpi-card kpi-alert" id="kpiConflictCard">
+          <div class="kpi-label">Open Conflicts</div>
+          <div class="kpi-value" id="kpiConflicts">-</div>
+          <div class="kpi-sub">Contradictions &amp; stale docs</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Proactive Insights</div>
+          <div class="kpi-value" id="kpiDiscoveries">-</div>
+          <div class="kpi-sub">Cross-team discoveries</div>
+        </div>
+      </section>
+
+      <!-- Tab Panels -->
+      <main class="main-content">
+        <!-- 1. ASK TRACE AI -->
+        <section class="tab-panel active" id="panel-ask">
+          <div class="pipeline-strip">
+            <div class="pipe-step"><span>01</span> COLLECT<small>Meetings • Emails • Reports</small></div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipe-step"><span>02</span> UNDERSTAND<small>Extract • Clean • Organize</small></div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipe-step"><span>03</span> REMEMBER<small>SQL • Graph • Claims</small></div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipe-step"><span>04</span> RETRIEVE<small>2-Hop GraphRAG</small></div>
+            <div class="pipe-arrow">→</div>
+            <div class="pipe-step"><span>05</span> EXPLAIN<small>TRACE AI • Sources • Eval</small></div>
+          </div>
+
+          <div class="ask-box card">
+            <div class="chat-toolbar">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <label for="conversationSelect" class="small muted">Saved Conversation:</label>
+                <select id="conversationSelect" class="select-input" style="padding:5px 10px;font-size:12px;min-width:220px;">
+                  <option value="">New Conversation</option>
+                </select>
+                <button type="button" id="newChatBtn" class="ghost-btn compact">+ New Chat</button>
+                <button type="button" id="deleteChatBtn" class="ghost-btn compact hidden" title="Delete selected conversation">Delete</button>
+              </div>
+              <div class="small muted" id="chatConfigStatus">TRACE AI (Adaption Responses API)</div>
+            </div>
+
+            <form id="queryForm" class="query-form">
+              <input
+                type="text"
+                id="queryInput"
+                class="text-input query-input"
+                placeholder="Chat with TRACE AI (Adaption AI) — ask anything or search across meetings, emails & RFCs..."
+                required
+              />
+              <button type="submit" class="primary-btn" id="askSubmitBtn">Send</button>
+            </form>
+            <div class="ask-options">
+              <div style="display:flex;gap:14px;flex-wrap:wrap;">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="useMemoryContextToggle" checked />
+                  Ground in TRACE Organizational Memory (GraphRAG)
+                </label>
+                <label class="checkbox-label">
+                  <input type="checkbox" id="includeSupersededToggle" checked />
+                  Include superseded history
+                </label>
+              </div>
+              <div class="sample-prompts">
+                <span class="muted">Try:</span>
+                <button type="button" class="chip-btn" data-prompt="Hello! Introduce yourself and explain how you can help me.">Hello! Introduce yourself</button>
+                <button type="button" class="chip-btn" data-prompt="Why did Sentinel IAM move away from Redis session cookies?">Why move off Redis sessions?</button>
+                <button type="button" class="chip-btn" data-prompt="What is Project Atlas target launch date and uptime SLA?">Project Atlas launch &amp; SLA</button>
+                <button type="button" class="chip-btn" data-prompt="Why did Pulse Analytics migrate from PostgreSQL 14 to ClickHouse?">Why ClickHouse over Postgres 14?</button>
+              </div>
+            </div>
+            <div id="chatErrorBanner" class="error-banner hidden"></div>
+          </div>
+
+          <div id="queryResults" class="query-results hidden">
+            <div class="grid-2">
+              <div class="card answer-card">
+                <div class="card-header">
+                  <h3>TRACE AI Conversation</h3>
+                  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                    <span class="badge" id="answerEvalBadge" title="Live response evaluation: latency, relevance, groundedness"></span>
+                    <span class="badge" id="answerEngineBadge">adaption</span>
+                  </div>
+                </div>
+                <div id="chatThread" class="chat-thread"></div>
+                <div id="chatLoadingIndicator" class="chat-loading hidden">
+                  <span class="spinner"></span>
+                  <span id="chatLoadingText">Streaming response from TRACE AI (Adaption)...</span>
+                </div>
+                <div id="followupsBox" class="mt-16 hidden">
+                  <div class="small muted" style="margin-bottom:6px;">Suggested Follow-Ups:</div>
+                  <div id="followupsList" class="sample-prompts"></div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <h3>Subgraph Context &amp; Causal Paths</h3>
+                  <span class="muted small" id="subgraphSummary"></span>
+                </div>
+                <canvas id="miniGraphCanvas" width="520" height="270"></canvas>
+                <div id="matchedEntitiesBar" class="entity-pills"></div>
+                <div id="causalPathsBox" class="stack-list mt-12"></div>
+              </div>
+            </div>
+
+            <div class="grid-3 mt-16">
+              <div class="card">
+                <h3>Decision Lineage</h3>
+                <div id="queryDecisions" class="stack-list"></div>
+              </div>
+              <div class="card">
+                <h3>Evolution &amp; Claims</h3>
+                <div id="queryEvolution" class="stack-list"></div>
+              </div>
+              <div class="card">
+                <h3>Conflicts &amp; Citations</h3>
+                <div id="queryConflicts" class="stack-list"></div>
+                <div id="queryCitations" class="stack-list mt-12"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. TRACE KNOWLEDGE LIBRARY -->
+        <section class="tab-panel" id="panel-library">
+          <div class="library-shell">
+            <div class="lib-header">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <img src="/static/trace-icon.svg?v=20261206g" style="width:44px;height:44px;border-radius:10px;flex-shrink:0;" alt="TRACE Icon" />
+                <div>
+                  <h2>TRACE Knowledge Library</h2>
+                  <p class="lib-muted" style="margin:0;">Secure private document vault, multi-format extraction (PDF, DOCX, DOC, PPTX, XLSX, CSV, TXT, MD), and TRACE AI (Adaption AI) Q&amp;A.</p>
+                </div>
+              </div>
+              <div class="lib-header-actions">
+                <button type="button" id="libRefreshBtn" class="lib-ghost-btn">Refresh</button>
+                <button type="button" id="libBrowseTopBtn" class="lib-primary-btn">+ Upload Files</button>
+              </div>
+            </div>
+
+            <!-- A. Overview Section -->
+            <div class="lib-overview-grid">
+              <div class="lib-stat-card">
+                <div class="lib-stat-label">Total Documents</div>
+                <div class="lib-stat-value" id="libStatTotal">0</div>
+              </div>
+              <div class="lib-stat-card">
+                <div class="lib-stat-label">Storage Used</div>
+                <div class="lib-stat-value" id="libStatStorage">0 KB</div>
+              </div>
+              <div class="lib-stat-card">
+                <div class="lib-stat-label">Successfully Indexed</div>
+                <div class="lib-stat-value" id="libStatIndexed" style="color:#059669;">0</div>
+              </div>
+              <div class="lib-stat-card">
+                <div class="lib-stat-label">Processing</div>
+                <div class="lib-stat-value" id="libStatProcessing" style="color:#6d28d9;">0</div>
+              </div>
+              <div class="lib-stat-card">
+                <div class="lib-stat-label">Failed</div>
+                <div class="lib-stat-value" id="libStatFailed" style="color:#e11d48;">0</div>
+              </div>
+            </div>
+
+            <!-- B. Drag & Drop Upload Area + Metadata -->
+            <div class="lib-upload-grid">
+              <div class="lib-dropzone" id="libDropzone" tabindex="0">
+                <div class="lib-drop-icon">📄</div>
+                <div class="lib-drop-title">Drag &amp; drop files here to add to TRACE Knowledge Library</div>
+                <div class="lib-muted lib-small">Supports PDF, DOCX, DOC, TXT, MD, PPTX, XLSX, CSV (up to 25 MB per file)</div>
+                <input type="file" id="libFileInput" multiple accept=".pdf,.docx,.doc,.txt,.md,.pptx,.xlsx,.csv" class="hidden" />
+                <button type="button" id="libBrowseBtn" class="lib-primary-btn" style="margin-top:10px;">Browse Files</button>
+              </div>
+
+              <div class="lib-card">
+                <div class="lib-card-title">Upload Metadata &amp; Classification</div>
+                <div class="lib-form-row">
+                  <label>Category</label>
+                  <div style="display:flex;gap:6px;">
+                    <select id="libUploadCategory" class="lib-input" style="flex:1;"></select>
+                    <button type="button" id="libAddCatBtn" class="lib-ghost-btn" title="Add custom category">+ New</button>
+                  </div>
+                </div>
+                <div class="lib-form-row" style="margin-top:8px;">
+                  <label>Tags (comma-separated)</label>
+                  <input type="text" id="libUploadTags" class="lib-input" placeholder="e.g., architecture, q4, report" />
+                </div>
+                <div class="lib-form-row" style="margin-top:8px;">
+                  <label>Description (optional)</label>
+                  <input type="text" id="libUploadDesc" class="lib-input" placeholder="Brief note about these documents..." />
+                </div>
+                <div id="libCustomCatBox" class="hidden" style="margin-top:8px;display:flex;gap:6px;">
+                  <input type="text" id="libNewCatName" class="lib-input" placeholder="Custom category name..." style="flex:1;" />
+                  <button type="button" id="libSaveCatBtn" class="lib-primary-btn">Create</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Active Upload & Processing Queue -->
+            <div id="libUploadQueue" class="lib-queue hidden"></div>
+
+            <!-- C. Categories + D. Search, Filters & View Toggle -->
+            <div class="lib-card" style="margin-top:16px;">
+              <div class="lib-category-pills" id="libCategoryPills"></div>
+              <div class="lib-filter-bar">
+                <input type="text" id="libSearchInput" class="lib-input" placeholder="Search TRACE Knowledge Library by filename, title, description, or tag..." style="flex:1;min-width:200px;" />
+                <select id="libTypeFilter" class="lib-input">
+                  <option value="all">All File Types</option>
+                  <option value="pdf">PDF</option>
+                  <option value="docx">DOCX</option>
+                  <option value="doc">DOC</option>
+                  <option value="pptx">PPTX</option>
+                  <option value="xlsx">XLSX</option>
+                  <option value="csv">CSV</option>
+                  <option value="txt">TXT</option>
+                  <option value="md">MD</option>
+                </select>
+                <select id="libStatusFilter" class="lib-input">
+                  <option value="all">All Statuses</option>
+                  <option value="indexed">Indexed</option>
+                  <option value="extracting">Extracting</option>
+                  <option value="chunking">Chunking</option>
+                  <option value="indexing">Indexing</option>
+                  <option value="failed">Failed</option>
+                </select>
+                <select id="libSortSelect" class="lib-input">
+                  <option value="upload_desc">Newest First</option>
+                  <option value="upload_asc">Oldest First</option>
+                  <option value="title_asc">Title A–Z</option>
+                  <option value="size_desc">Largest First</option>
+                </select>
+                <div class="lib-view-toggle">
+                  <button type="button" id="libGridViewBtn" class="lib-view-btn active" title="Grid View">Grid</button>
+                  <button type="button" id="libListViewBtn" class="lib-view-btn" title="List View">List</button>
+                </div>
+              </div>
+
+              <div id="libDocsContainer" class="lib-docs-grid"></div>
+            </div>
+
+            <!-- E. TRACE AI Document Q&A (Mode A & Mode B) -->
+            <div class="lib-card lib-ai-card" style="margin-top:16px;">
+              <div class="lib-header" style="margin-bottom:10px;">
+                <div>
+                  <h3 style="margin:0;color:#2e1065;">Ask TRACE AI About Your Documents</h3>
+                  <div class="lib-muted lib-small" id="libAiScopeLabel">Mode B: Asking across all your indexed documents</div>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                  <select id="libAiModeSelect" class="lib-input">
+                    <option value="all">Mode B: Ask All My Documents</option>
+                    <option value="single">Mode A: Ask Specific Document</option>
+                  </select>
+                  <select id="libAiDocSelect" class="lib-input hidden" style="max-width:260px;"></select>
+                </div>
+              </div>
+
+              <form id="libAiForm" style="display:flex;gap:8px;">
+                <input type="text" id="libAiInput" class="lib-input" style="flex:1;padding:10px 12px;" placeholder="Ask TRACE AI to summarize, compare two files, extract important dates, or explain a PDF..." required />
+                <button type="submit" id="libAiSubmitBtn" class="lib-primary-btn">Ask TRACE AI</button>
+              </form>
+
+              <div class="lib-category-pills" style="margin-top:10px;">
+                <button type="button" class="lib-chip lib-ai-prompt" data-q="Summarize this document and list the important points.">Summarize &amp; key points</button>
+                <button type="button" class="lib-chip lib-ai-prompt" data-q="Find all important dates, deadlines, and milestones mentioned in my documents.">Find important dates</button>
+                <button type="button" class="lib-chip lib-ai-prompt" data-q="Compare my uploaded documents and highlight the main differences.">Compare uploaded documents</button>
+                <button type="button" class="lib-chip lib-ai-prompt" data-q="Explain the main technical or financial findings in simple language.">Explain in simple language</button>
+              </div>
+
+              <div id="libAiError" class="lib-error hidden"></div>
+              <div id="libAiLoading" class="lib-loading hidden">
+                <span class="lib-spinner"></span>
+                <span>Searching chunks &amp; streaming grounded answer from TRACE AI (Adaption)...</span>
+              </div>
+
+              <div id="libAiResponseWrap" class="lib-ai-result hidden">
+                <div class="lib-ai-answer-box">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                    <strong style="color:#4c1d95;">TRACE AI Response (Separate from Original Document Text)</strong>
+                    <span class="lib-badge" id="libAiModelBadge">adaption</span>
+                  </div>
+                  <div id="libAiAnswer" class="lib-markdown"></div>
+                </div>
+                <div class="lib-ai-cites-box">
+                  <strong style="color:#4c1d95;">Verifiable Source Citations</strong>
+                  <div id="libAiCitations" class="lib-cites-list"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. PRODUCTIVITY HUB -->
+        <section class="tab-panel" id="panel-productivity">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Role-Personalized Catch-Up Briefing</h3>
+                  <span class="muted small">Synthesizes missed updates, priorities &amp; blockers using TRACE AI (Adaption Labs / Hybrid)</span>
+                </div>
+                <button id="generateBriefingBtn" class="primary-btn compact">Refresh Briefing</button>
+              </div>
+              <div class="mini-card-head">
+                <span class="muted small">Synthesized by:</span>
+                <span class="badge" id="briefingEngineBadge">offline</span>
+              </div>
+              <div id="briefingBody" class="markdown-body mt-12">
+                <p class="muted">Click "Refresh Briefing" to generate a personalized productivity plan for your active role.</p>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Extracted Action Items &amp; Follow-Ups</h3>
+                  <span class="muted small">Automatically mined from meetings, emails, RFCs, and reports</span>
+                </div>
+                <select id="actionFilterSelect" class="select-input" style="padding:5px 9px;font-size:12px;">
+                  <option value="all">All Tasks</option>
+                  <option value="open">Open Only</option>
+                  <option value="done">Completed</option>
+                </select>
+              </div>
+              <div id="actionsList" class="stack-list scroll-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. KNOWLEDGE GRAPH -->
+        <section class="tab-panel" id="panel-graph">
+          <div class="graph-layout">
+            <div class="card graph-stage-card">
+              <div class="card-header">
+                <div>
+                  <h3>Interactive Organizational Knowledge Graph</h3>
+                  <span class="muted small">Drag nodes, scroll to zoom, click any node to inspect multi-hop relationships</span>
+                </div>
+                <div class="graph-filters" id="graphFilters">
+                  <label class="filter-pill"><input type="checkbox" value="project" checked /> Projects</label>
+                  <label class="filter-pill"><input type="checkbox" value="person" checked /> People</label>
+                  <label class="filter-pill"><input type="checkbox" value="team" checked /> Teams</label>
+                  <label class="filter-pill"><input type="checkbox" value="decision" checked /> Decisions</label>
+                  <label class="filter-pill"><input type="checkbox" value="technology" checked /> Tech</label>
+                  <label class="filter-pill"><input type="checkbox" value="document" checked /> Docs</label>
+                </div>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="mainGraphCanvas" width="900" height="560"></canvas>
+                <div class="graph-legend">
+                  <span><i class="swatch project"></i>Project</span>
+                  <span><i class="swatch person"></i>Person</span>
+                  <span><i class="swatch team"></i>Team</span>
+                  <span><i class="swatch decision"></i>Decision</span>
+                  <span><i class="swatch technology"></i>Tech</span>
+                  <span><i class="swatch document"></i>Document</span>
+                  <span><i class="line-swatch conflict"></i>CONFLICTS_WITH</span>
+                  <span><i class="line-swatch supersede"></i>SUPERSEDES</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card inspector-card">
+              <h3>Node Inspector</h3>
+              <div id="nodeInspector" class="inspector-body">
+                <p class="muted">Click any node in the Knowledge Graph to inspect its properties and connected TRACE memories.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. DECISION INTELLIGENCE -->
+        <section class="tab-panel" id="panel-decisions">
+          <div class="section-header">
+            <div>
+              <h2>Decision Intelligence Registry</h2>
+              <p class="muted">Captures not just <em>what</em> was decided, but <em>why</em>, rejected alternatives, trade-offs, and ownership.</p>
+            </div>
+          </div>
+          <div id="decisionsList" class="cards-grid"></div>
+        </section>
+
+        <!-- 6. MEMORY EVOLUTION -->
+        <section class="tab-panel" id="panel-evolution">
+          <div class="section-header">
+            <div>
+              <h2>Memory Evolution &amp; Historical Lineage</h2>
+              <p class="muted">Tracks how architectural standards, deadlines, and policies evolved over time while preserving history.</p>
+            </div>
+          </div>
+          <div id="evolutionTracks" class="stack-list"></div>
+        </section>
+
+        <!-- 7. CONFLICT DETECTOR -->
+        <section class="tab-panel" id="panel-conflicts">
+          <div class="section-header">
+            <div>
+              <h2>Contradiction &amp; Stale Knowledge Detector</h2>
+              <p class="muted">Automatically surfaces conflicting claims across meetings, emails, onboarding docs, and ADRs.</p>
+            </div>
+          </div>
+          <div id="conflictsList" class="stack-list"></div>
+        </section>
+
+        <!-- 8. FORGOTTEN KNOWLEDGE DISCOVERY -->
+        <section class="tab-panel" id="panel-discoveries">
+          <div class="card" style="margin-bottom:16px; border-color: rgba(212,175,55,0.65);">
+            <div class="section-header">
+              <div>
+                <h2>Forgotten Knowledge Discovery — Rediscover Past Solutions</h2>
+                <p class="muted">Unique Innovation: A team faces a problem today; another team solved a similar issue 6 months ago in an unrelated project report.</p>
+              </div>
+            </div>
+            <form id="forgottenForm" class="query-form">
+              <select id="forgottenProject" class="select-input" style="max-width:190px;">
+                <option value="Project Atlas">Project Atlas</option>
+                <option value="Pulse Analytics">Pulse Analytics</option>
+                <option value="Edge Gateway">Edge Gateway</option>
+                <option value="Sentinel IAM">Sentinel IAM</option>
+              </select>
+              <input type="text" id="forgottenIssueInput" class="text-input query-input" placeholder="Describe an engineering or product issue your team is facing today..." required />
+              <button type="submit" class="primary-btn" id="forgottenSubmitBtn">Rediscover History</button>
+            </form>
+            <div class="sample-prompts mt-12">
+              <span class="muted small">Demo Issues (6-month-old fixes):</span>
+              <button type="button" class="chip-btn forgotten-chip" data-issue="Downstream webhook timeouts are causing retry storms and PostgreSQL connection pool exhaustion">Webhook retry storm &amp; DB pool exhaustion</button>
+              <button type="button" class="chip-btn forgotten-chip" data-issue="Mobile retries are causing duplicate payment POST requests and double charges during traffic spikes">Duplicate POST charges under burst traffic</button>
+            </div>
+            <div id="forgottenResultBox" class="mt-16 hidden"></div>
+          </div>
+
+          <div class="section-header">
+            <div>
+              <h3>Proactive Cross-Team Insights Feed</h3>
+              <p class="muted">Cross-team overlaps, single points of failure, stale references, and ripple effects discovered automatically.</p>
+            </div>
+          </div>
+          <div id="discoveriesList" class="cards-grid"></div>
+        </section>
+
+        <!-- 9. KNOWLEDGE ANALYTICS & AI EVALUATION -->
+        <section class="tab-panel" id="panel-analytics">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3>Knowledge Analytics (Capability #07)</h3>
+                <span class="muted small">Channel distribution, team coverage &amp; trends</span>
+              </div>
+              <div id="analyticsCharts"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3>Detected Information Gaps</h3>
+                <span class="muted small">Missing ADRs, bus-factor &amp; stale risks</span>
+              </div>
+              <div id="analyticsGaps" class="stack-list"></div>
+            </div>
+          </div>
+
+          <div class="grid-2 mt-16">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Live AI Evaluation Benchmark</h3>
+                  <span class="muted small">Verifies correctness, citation hit-rate, relevance, groundedness &amp; latency</span>
+                </div>
+                <button id="runEvalBtn" class="primary-btn compact">Run Evaluation Suite</button>
+              </div>
+              <div id="evalResultsBox">
+                <p class="muted small">Click "Run Evaluation Suite" to benchmark 5 real organizational memory queries live.</p>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>5-Layer TRACE System Architecture &amp; Checklist</h3>
+              <div class="arch-stack mt-12">
+                <div class="arch-layer"><strong>1. User Experience</strong><span>Upload • Ask TRACE AI • TRACE Knowledge Library • Analytics</span></div>
+                <div class="arch-layer"><strong>2. Application Layer</strong><span>FastAPI REST API • RBAC Security • Desktop &amp; PWA</span></div>
+                <div class="arch-layer"><strong>3. AI Pipeline</strong><span>Adaption Labs TRACE AI + Hybrid GraphRAG</span></div>
+                <div class="arch-layer"><strong>4. Knowledge Store</strong><span>SQLite Vault • Claims Timeline • Knowledge Graph</span></div>
+                <div class="arch-layer"><strong>5. Security &amp; Governance</strong><span>Signed Sessions • Privacy Audit • Grounded Citations</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10. RECORDS & AUDIT -->
+        <section class="tab-panel" id="panel-documents">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h3>Authorized Organizational Records</h3>
+                <input type="text" id="docFilterInput" class="text-input compact" placeholder="Filter records..." />
+              </div>
+              <div id="documentsList" class="stack-list scroll-list"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3>Privacy &amp; RBAC Access Audit Log</h3>
+                <span class="muted small">Live enforcement log</span>
+              </div>
+              <div id="auditLogList" class="stack-list scroll-list"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Branded TRACE Footer -->
+      <footer class="app-footer" id="appFooter">
+        <div class="footer-brand">
+          <img src="/static/trace-icon.svg?v=20261206g" class="footer-icon" alt="TRACE Logo" />
+          <div>
+            <div><strong>TRACE</strong> — TRACE AI Organizational Memory &amp; TRACE Knowledge Library</div>
+            <div style="color:#cbbcf9;font-size:11px;">ASTRO NEX • TRIVORA 2026 • AVS EC, Salem (CSE) — Jose Kenin, Mahindra Baabuji, Akshitha, Samrithika</div>
+          </div>
+        </div>
+        <div class="footer-links">
+          <button type="button" id="footerLoginBtn" class="footer-link-btn">Sign In / Switch Account</button>
+          <button type="button" id="footerLlmBtn" class="footer-link-btn">TRACE AI Settings</button>
+          <button type="button" id="footerExportBtn" class="footer-link-btn">Export TRACE Report</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- TRACE Login Page / Sign-In Overlay -->
+  <div id="loginPage" class="login-page hidden" role="dialog" aria-label="TRACE Sign In">
+    <div class="login-shell">
+      <div class="login-hero">
+        <div>
+          <img src="/static/trace-wordmark.svg?v=20261206g" class="login-wordmark" alt="TRACE AI Logo" />
+          <h2 style="color:#ffffff;margin-top:20px;font-size:22px;">Organizational Intelligence, Grounded &amp; Secure.</h2>
+          <p style="color:#ddd6fe;font-size:13px;line-height:1.6;">
+            Welcome to <strong>TRACE</strong> (Trace Organiser Memory). Sign in with your workspace identity to access private documents in the <strong>TRACE Knowledge Library</strong> and query <strong>TRACE AI</strong> with strict RBAC protection.
+          </p>
+        </div>
+        <ul class="login-features">
+          <li>✦ <strong>TRACE AI:</strong> Adaption Labs Responses API (`qwen3.5-397b`) + 2-Hop GraphRAG</li>
+          <li>✦ <strong>TRACE Knowledge Library:</strong> PDF, DOCX, DOC, PPTX, XLSX, CSV, TXT &amp; MD vault</li>
+          <li>✦ <strong>Zero Cross-User Leaks:</strong> Owner-scoped documents, HMAC cookies &amp; RBAC audit log</li>
+        </ul>
+      </div>
+
+      <form id="loginForm" class="login-form-pane">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+          <img src="/static/trace-icon.svg?v=20261206g" style="width:48px;height:48px;border-radius:12px;" alt="TRACE Icon" />
+          <span class="team-pill">TRACE WORKSPACE AUTH</span>
+        </div>
+        <div>
+          <h2 style="margin:0;color:#2e1065;">Sign in to TRACE</h2>
+          <p class="muted small" style="margin:4px 0 0;">Authenticate your signed workspace session and role clearance.</p>
+        </div>
+        <div class="form-row">
+          <label for="loginUserSelect">Workspace Account</label>
+          <select id="loginUserSelect" class="select-input"></select>
+        </div>
+        <div class="form-row">
+          <label for="loginRoleSelect">RBAC Clearance Role</label>
+          <select id="loginRoleSelect" class="select-input"></select>
+        </div>
+        <button type="submit" id="loginSubmitBtn" class="primary-btn" style="padding:11px 16px;font-size:14px;">Sign In to TRACE →</button>
+        <button type="button" id="loginBackBtn" class="ghost-btn" style="padding:9px 14px;">Return to Dashboard</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Ingest Knowledge Modal -->
+  <div id="ingestModal" class="modal hidden">
+    <div class="modal-backdrop" data-close="ingestModal"></div>
+    <div class="modal-dialog card">
+      <div class="card-header">
+        <h3>Ingest into TRACE Organizational Memory</h3>
+        <button class="ghost-btn compact" data-close="ingestModal">✕</button>
+      </div>
+      <form id="ingestForm" class="form-grid">
+        <div class="sample-prompts">
+          <span class="muted small">Quick Templates:</span>
+          <button type="button" class="chip-btn" data-template="conflict">Conflicting Launch Email</button>
+          <button type="button" class="chip-btn" data-template="supersede">Superseding Tech ADR</button>
+          <button type="button" class="chip-btn" data-template="overlap">Cross-Team Overlap Thread</button>
+          <button type="button" class="chip-btn" data-template="meeting">Meeting Notes + Actions</button>
+        </div>
+        <div class="form-row">
+          <label>Title</label>
+          <input type="text" id="ingestTitle" class="text-input" placeholder="e.g., Q4 Security Policy Update" required />
+        </div>
+        <div class="form-cols-3">
+          <div class="form-row">
+            <label>Source Type</label>
+            <select id="ingestType" class="select-input">
+              <option value="meeting">Meeting Notes</option>
+              <option value="email">Email</option>
+              <option value="rfc_adr">RFC / ADR</option>
+              <option value="chat">Tech Discussion / Chat</option>
+              <option value="report">Report</option>
+              <option value="document">Document / Wiki</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Team</label>
+            <select id="ingestTeam" class="select-input">
+              <option value="Platform">Platform</option>
+              <option value="Data">Data</option>
+              <option value="Product">Product</option>
+              <option value="Security">Security</option>
+              <option value="Executive">Executive</option>
+              <option value="All">All</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <label>Sensitivity (RBAC)</label>
+            <select id="ingestSensitivity" class="select-input">
+              <option value="internal">Internal</option>
+              <option value="public">Public</option>
+              <option value="team_restricted">Team Restricted</option>
+              <option value="confidential">Confidential</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-cols-3">
+          <div class="form-row">
+            <label>Author</label>
+            <input type="text" id="ingestAuthor" class="text-input" value="Maya Lin" required />
+          </div>
+          <div class="form-row">
+            <label>Participants (comma-sep)</label>
+            <input type="text" id="ingestParticipants" class="text-input" placeholder="Arjun Patel, Sora Takahashi" />
+          </div>
+          <div class="form-row">
+            <label>Date</label>
+            <input type="date" id="ingestDate" class="text-input" value="2026-12-05" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Content (or upload .txt / .md file)</label>
+          <input type="file" id="ingestFileInput" accept=".txt,.md,.log,.csv" class="file-input" />
+          <textarea id="ingestContent" rows="6" class="text-input" placeholder="Paste meeting transcript, email, RFC decision, or Slack thread... Tip: Include 'Decision:', 'Rationale:', 'Alternatives Considered:', or mention launch dates / SLAs / tech changes to see live extraction, evolution, and conflict detection!" required></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="ghost-btn" data-close="ingestModal">Cancel</button>
+          <button type="submit" class="primary-btn" id="ingestSubmitBtn">Ingest &amp; Analyze</button>
+        </div>
+      </form>
+      <div id="ingestFeedback" class="ingest-feedback hidden"></div>
+    </div>
+  </div>
+
+  <!-- TRACE AI Configuration & Disclosures Modal -->
+  <div id="llmModal" class="modal hidden">
+    <div class="modal-backdrop" data-close="llmModal"></div>
+    <div class="modal-dialog card">
+      <div class="card-header">
+        <h3>TRACE AI Configuration &amp; Disclosures</h3>
+        <button class="ghost-btn compact" data-close="llmModal">✕</button>
+      </div>
+      <form id="llmForm" class="form-grid">
+        <div class="form-row">
+          <label>AI Provider Mode</label>
+          <select id="llmProviderSelect" class="select-input">
+            <option value="auto">Auto (Adaption Labs → Gemini → OpenAI → Offline)</option>
+            <option value="adaption">Adaption Labs (adaptionlabs.ai/app)</option>
+            <option value="gemini">Google Gemini REST API</option>
+            <option value="openai">OpenAI REST API</option>
+            <option value="offline">Offline Deterministic Intelligence Engine</option>
+          </select>
+        </div>
+
+        <div class="mini-card" style="border-color: rgba(212,175,55,0.65);">
+          <div class="mini-card-head">
+            <strong>⚡ Adaption Labs Models &amp; Inference Stacks</strong>
+            <button type="button" id="fetchAdaptionModelsBtn" class="ghost-btn compact">Fetch Live Models</button>
+          </div>
+          <div class="small muted" style="margin-bottom:8px;">
+            Get your key at <code>adaptionlabs.ai/app</code> → <strong>Settings &gt; API Keys</strong> (supports hosted models &amp; <code>stack:slug</code>).
+          </div>
+          <div class="form-cols-2">
+            <div class="form-row">
+              <label>Adaption API Key (<code>ADAPTION_API_KEY</code>)</label>
+              <input type="password" id="adaptionKeyInput" class="text-input" placeholder="pt_live_..." />
+            </div>
+            <div class="form-row">
+              <label>Adaption Model / Stack</label>
+              <select id="adaptionModelSelect" class="select-input">
+                <option value="deepseek-v4-flash">deepseek-v4-flash (Fast &amp; Productive)</option>
+                <option value="qwen3.5-397b">qwen3.5-397b (Deep Reasoning)</option>
+                <option value="gemma-4-31b-it">gemma-4-31b-it (Balanced)</option>
+                <option value="glm-5.3-flash">glm-5.3-flash (Low Latency)</option>
+                <option value="glm-5.2">glm-5.2 (General Purpose)</option>
+                <option value="__custom__">Custom model or stack:slug...</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-cols-2 mt-12">
+            <div class="form-row hidden" id="adaptionCustomModelRow">
+              <label>Custom Model ID or <code>stack:slug</code></label>
+              <input type="text" id="adaptionCustomModelInput" class="text-input" placeholder="stack:my-org-memory-stack" />
+            </div>
+            <div class="form-row">
+              <label>Adaption Base URL</label>
+              <input type="text" id="adaptionBaseUrlInput" class="text-input" value="https://api.prod.adaptionlabs.ai/api/v1" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-cols-2">
+          <div class="form-row">
+            <label>Gemini API Key (optional, session-only)</label>
+            <input type="password" id="geminiKeyInput" class="text-input" placeholder="AIza..." />
+          </div>
+          <div class="form-row">
+            <label>Gemini Model</label>
+            <input type="text" id="geminiModelInput" class="text-input" value="gemini-2.5-flash" />
+          </div>
+        </div>
+        <div class="form-cols-2">
+          <div class="form-row">
+            <label>OpenAI API Key (optional, session-only)</label>
+            <input type="password" id="openaiKeyInput" class="text-input" placeholder="sk-..." />
+          </div>
+          <div class="form-row">
+            <label>OpenAI Model</label>
+            <input type="text" id="openaiModelInput" class="text-input" value="gpt-4o-mini" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="testLlmBtn" class="ghost-btn">Test Connection</button>
+          <button type="submit" class="primary-btn">Save AI Settings</button>
+        </div>
+        <div id="llmTestResult" class="small hidden" style="padding:8px 10px;border-radius:8px;background:var(--surface-2);border:1px solid var(--border);"></div>
+      </form>
+
+      <div class="disclosure-box mt-16">
+        <h4>Third-Party Libraries, APIs &amp; Privacy Disclosures</h4>
+        <ul>
+          <li><strong>Backend:</strong> Python 3, FastAPI, Uvicorn, Pydantic, HTTPX, SQLite3 (local persistence).</li>
+          <li><strong>Frontend:</strong> Self-contained Vanilla HTML5, CSS3, SVG brand assets, and Canvas 2D Knowledge Graph.</li>
+          <li><strong>TRACE AI Engine:</strong> Adaption Labs Responses API (<code>api.prod.adaptionlabs.ai/api/v1</code>); RBAC and user ownership checks run strictly before prompt assembly.</li>
+          <li><strong>Fallback Engine:</strong> Built-in deterministic BM25 + Graph traversal + structured extractor.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Document Detail, Preview & Metadata Modal -->
+  <div id="docDetailModal" class="modal hidden">
+    <div class="modal-backdrop" data-close="docDetailModal"></div>
+    <div class="modal-dialog card lib-modal-light" style="width:min(960px, 95vw);">
+      <div class="card-header">
+        <div>
+          <h3 id="docDetailTitle" style="color:#2e1065;">Document Details</h3>
+          <div id="docDetailSub" class="lib-muted lib-small"></div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" id="docDetailDownloadLink" class="lib-primary-btn">Download Original</button>
+          <button type="button" class="lib-ghost-btn" data-close="docDetailModal">✕</button>
+        </div>
+      </div>
+
+      <div id="docDetailMetaGrid" class="lib-meta-grid"></div>
+
+      <div class="lib-detail-tabs">
+        <button type="button" class="lib-view-btn active" id="docTabPreviewBtn">Preview &amp; Extracted Content</button>
+        <button type="button" class="lib-view-btn" id="docTabEditBtn">Rename &amp; Edit Metadata</button>
+      </div>
+
+      <div id="docPreviewPane" style="margin-top:12px;">
+        <iframe id="docPdfFrame" class="lib-pdf-frame hidden" title="PDF Document Preview"></iframe>
+        <div id="docTextPreview" class="lib-text-preview"></div>
+      </div>
+
+      <form id="docEditForm" class="hidden" style="margin-top:12px;display:flex;flex-direction:column;gap:10px;">
+        <div class="lib-form-row">
+          <label>Display Title</label>
+          <input type="text" id="docEditTitleInput" class="lib-input" required />
+        </div>
+        <div class="form-cols-2">
+          <div class="lib-form-row">
+            <label>Category</label>
+            <select id="docEditCategorySelect" class="lib-input"></select>
+          </div>
+          <div class="lib-form-row">
+            <label>Tags (comma-separated)</label>
+            <input type="text" id="docEditTagsInput" class="lib-input" />
+          </div>
+        </div>
+        <div class="lib-form-row">
+          <label>Description</label>
+          <textarea id="docEditDescInput" rows="3" class="lib-input"></textarea>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="submit" class="lib-primary-btn">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteDocModal" class="modal hidden">
+    <div class="modal-backdrop" data-close="deleteDocModal"></div>
+    <div class="modal-dialog card lib-modal-light" style="width:min(440px, 92vw);">
+      <h3 style="color:#9f1239;">Delete Document?</h3>
+      <p id="deleteDocMsg" class="lib-muted" style="margin:8px 0 16px;">Are you sure you want to permanently delete this document, its original stored file, and all indexed chunks?</p>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button type="button" class="lib-ghost-btn" data-close="deleteDocModal">Cancel</button>
+        <button type="button" id="confirmDeleteDocBtn" class="lib-danger-btn">Delete Permanently</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/static/app.js?v=20261206g"></script>
+</body>
+</html>
